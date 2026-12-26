@@ -4,6 +4,10 @@
 
 > **Burn bright, fly fast.**
 
+[![Play Embers](play-the-game.svg)](https://embers.games.trovster.com)
+<br>
+[Find out more](https://games.trovster.com/embers/)
+
 A night flight through a pine forest, built with three.js. A spark lifts out of a camp fire, swells into a ball of fire and sets off down a winding path. You follow just behind it, and you are the only light there is.
 
 Burn bright and you fly faster and see further. Burn low and the dark closes in. Fly through dry brush, pine cones, driftwood and log piles to stay alight, and through each cold camp fire to light it. On the way to dawn the trees open onto a lake, and the path winds through a sleeping campsite.
