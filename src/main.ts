@@ -14,7 +14,7 @@ if ((navigator as Navigator & { standalone?: boolean }).standalone) {
   addEventListener('load', fit)
 }
 
-// ?seed=7 picks the forest, ?mode=night|endless|wander starts straight away, ?from=1600 starts that far along, ?heat=20 sets the fire,
+// ?seed=7 picks the forest, ?mode=night|endless|wander starts straight away, ?from=700 starts that far along, ?heat=20 sets the fire,
 // ?bot flies by itself, ?stats shows the numbers and ?touch=1 uses the settings for phones.
 const params = new URLSearchParams(location.search), app = document.getElementById('app')!
 const number = (key: string) => { const v = params.get(key); return v && Number.isFinite(Number(v)) ? Number(v) : undefined }

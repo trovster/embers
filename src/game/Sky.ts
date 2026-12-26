@@ -9,6 +9,7 @@ const LOOKS = [
   look('#2a1a3c', '#7a3247', '#c9603a', '#ff9a50', '#43202b', '#33203a', '#120a10', 0.25, 0.75, 0.0075, 0.02), // the end of sunset
   look('#05070f', '#0b0f1e', '#1d1c2e', '#2a1a20', '#0d0a10', '#0d1020', '#060405', 1, 0.15, 0.0085, -0.1), // night
   look('#8a3f63', '#cf5f50', '#ee9450', '#ffb868', '#a8452f', '#6f3848', '#24100f', 0, 1, 0.0029, 0.05), // sunrise
+  look('#0a1026', '#17244a', '#33466f', '#b9c8ee', '#1c2a4c', '#34487c', '#0b1020', 1, 0.5, 0.0032, 0.2), // moonlight, for the look back when you've gone out
 ] as const
 type Look = (typeof LOOKS)[number]
 const mixed = { ...LOOKS[0], top: new Color(), mid: new Color(), low: new Color(), sun: new Color(), haze: new Color(), sky: new Color(), ground: new Color() }
@@ -36,9 +37,9 @@ export class Sky {
     }))
     this.mesh.frustumCulled = false; this.mesh.renderOrder = -1
   }
-  /** `mood` runs from 0, sunset, through 1, night, to 2, sunrise. `mist` thickens the haze. */
+  /** `mood` runs from 0, sunset, through 1, night, to 2, sunrise. 3 is moonlight. `mist` thickens the haze. */
   update(eye: Vector3, mood: number, mist: number, sun: number) {
-    const i = clamp(Math.floor(mood), 0, 1), t = clamp(mood - i, 0, 1), a = LOOKS[i]! as Look, b = LOOKS[i + 1]! as Look
+    const i = clamp(Math.floor(mood), 0, LOOKS.length - 2), t = clamp(mood - i, 0, 1), a = LOOKS[i]! as Look, b = LOOKS[i + 1]! as Look
     for (const k of ['top', 'mid', 'low', 'sun', 'haze', 'sky', 'ground'] as const) mixed[k].lerpColors(a[k], b[k], t)
     const u = this.mesh.material.uniforms, high = lerp(a.high, b.high, t)
     u.uStars!.value = lerp(a.stars, b.stars, t); u.uClouds!.value = lerp(a.clouds, b.clouds, t)

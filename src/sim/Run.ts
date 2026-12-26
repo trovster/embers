@@ -84,7 +84,7 @@ export class Run {
 
     const next = this.mode !== 'night' || this.lit < FIRE_COUNT ? forest.fire(this.lit + 1) : undefined
     if (next && (flame.nearFire(next) || (next.s === LENGTH && this.mode === 'night' && flame.s > LENGTH - 2))) {
-      this.lit++; flame.heat = Math.min(100, flame.heat + 40)
+      this.lit++; flame.heat = 100
       const last = this.mode === 'night' && this.lit === FIRE_COUNT
       this.moments.push({ kind: 'lit', fire: next, last })
       if (last) return this.go('dawn')

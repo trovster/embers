@@ -87,7 +87,7 @@ export class Fire {
 }
 const FRONT = new Vector3(), WAY = new Vector3()
 
-/** The whole way you came, as a line of light over the trees. Only for the look back at dawn. */
+/** The whole way you came, as a line of light over the trees. Only for the look back at the end. */
 export class Wake {
   readonly mesh: Mesh<BufferGeometry, ShaderMaterial>
   readonly points: Vector3[] = []

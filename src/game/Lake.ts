@@ -71,5 +71,10 @@ export class Lake {
     for (let r = i - 2; r < i + 14; r++) for (const k of forest.row(r).rocks) place(this.rocks, k.x, WATER - 0.1, -k.s, k.spin, k.r, k.r * 0.85)
     this.rocks.instanceMatrix.needsUpdate = true
   }
+  /** For the look back: all of it, if any of it is between `from` and `to`. */
+  overlook(forest: Forest, from: number, to: number) {
+    let s = from; while (s < to && !(forest.local(s) >= LAKE[0] && forest.local(s) < LAKE[1])) s += ROW
+    this.build(forest, s < to ? Math.ceil((s - forest.local(s) + LAKE[0]) / ROW) : 0)
+  }
   dispose() { this.water.dispose() }
 }

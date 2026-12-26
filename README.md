@@ -34,7 +34,7 @@ Add these to the URL to jump to a view:
 
 - `?seed=7` picks the forest. The same seed is always the same night.
 - `?mode=night|endless|wander` starts straight away.
-- `?from=1600` starts that many metres along: 1600 is the lake, 2800 the campsite, 4100 the snow and 4900 almost dawn.
+- `?from=700` starts that many metres along: 700 is the lake, 2800 the campsite, 4100 the snow and 4900 almost dawn.
 - `?heat=20` sets the heat you start with.
 - `?bot` flies by itself.
 - `?stats` shows the frame rate and flight numbers.

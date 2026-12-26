@@ -27,8 +27,8 @@ const FEEL = { clip: [70, 40, 30], scatter: [200, 60, 110, 60, 60], fuel: [16], 
 const FOLLOW = 0.4
 const TILT = -0.05
 const TITLE = 0.9 // how high the title's camp fire throws its light from
-/** Seconds the look back at dawn takes to arrive, and when the results come up. */
-const DAWN = { rise: 9, card: 11.5 }
+/** Seconds the look back takes to arrive, and when the results come up: at dawn, and when you go out, after it has gone dark. */
+const DAWN = { rise: 9, card: 11.5 }, OUT = { dark: 1.2, rise: 8, card: 2.8 }
 
 export class Game {
   readonly renderer: WebGLRenderer
@@ -190,12 +190,12 @@ export class Game {
     if (run.mode === 'endless') {
       const record = best('endless'), far = run.flame.s, better = far > record
       if (better) save('endless', far)
-      return this.ui.card({ heading: 'You burned out', story: better ? (record ? `Further than ever. It was ${metres(record)}.` : 'The first mark to beat.') : `Your best is ${metres(record)}.`, numbers: [['flown', metres(far)], fires], first: 'Fly again' })
+      return this.ui.card({ heading: 'You burned out', story: better ? (record ? `Further than ever. It was ${metres(record)}.` : 'The first mark to beat.') : `Your best is ${metres(record)}.`, numbers: [['flown', metres(far)], fires], first: 'Fly again', aside: true })
     }
     const last = run.lit ? run.forest.fire(run.lit) : undefined
     this.ui.card({
       heading: 'You burned out', story: last ? `Camp fire ${run.lit} is still burning, ${metres(run.flame.s - last.s)} back.` : 'The first camp fire is still burning.',
-      numbers: [['flown', metres(run.flame.s)], fires], first: 'Rise again', second: 'Start again',
+      numbers: [['flown', metres(run.flame.s)], fires], first: 'Rise again', second: 'Start again', aside: true,
     })
   }
 
@@ -268,7 +268,8 @@ export class Game {
       }
       for (const m of run.take()) this.hear(m)
       if (run.phase === 'flying' && run.time > 9) this.ui.hint('')
-      if (!this.carded && ((run.phase === 'out' && run.age > 2.2) || (run.phase === 'dawn' && run.age > DAWN.card))) this.finish()
+      if (run.phase === 'out' && run.age > OUT.dark && !this.high) this.cut(() => this.survey(run.flame.s))
+      if (!this.carded && ((run.phase === 'out' && run.age > OUT.card) || (run.phase === 'dawn' && run.age > DAWN.card))) this.finish()
     }
     this.draw(dt)
   }
@@ -334,7 +335,7 @@ export class Game {
   private blaze(x: number, s: number, hearth: number) {
     const { run } = this, { forest } = run, list: { x: number; y: number; z: number; strength: number }[] = []
     let near = Infinity; const camp = shared.uCamp.value; camp.w = 0
-    for (let n = this.high ? FIRE_COUNT : forest.firesBy(s + 60); n >= 0 && list.length < 4; n--) {
+    for (let n = this.high ? run.lit : forest.firesBy(s + 60); n >= 0 && list.length < 4; n--) {
       const f = forest.fire(n), here = run.phase === 'rising' || run.phase === 'dawn' ? n === run.lit : n === 0
       if (n > run.lit || run.missed.has(n) || (!this.high && f.s < s - 90)) continue
       // The first camp fire is only embers once you've left it. Any other burns on.
@@ -372,11 +373,13 @@ export class Game {
     const { run } = this, { forest } = run
     let mood = smooth(90, 900, s)
     if (run.mode === 'night') mood += 0.34 * smooth(4150, LENGTH, s) + (run.phase === 'dawn' ? 0.66 * smooth(1, DAWN.rise, run.age) : 0)
-    const mist = lerp(forest.stretch(s - 20).mist, forest.stretch(s + 30).mist, 0.5)
-    this.mist += (mist - this.mist) * (this.view.set ? 0.01 : 1)
-    this.post.uMist.value = (0.5 + this.mist * 0.9) * (mood > 1 ? lerp(1, 0.4, mood - 1) : 1)
+    // The look back when you've gone out is by moonlight, or you wouldn't see a thing. The sunrise is for getting to dawn.
+    const back = this.high && run.phase === 'out', mist = back ? 0 : lerp(forest.stretch(s - 20).mist, forest.stretch(s + 30).mist, 0.5)
+    if (back) mood = 3
+    this.mist += (mist - this.mist) * (this.view.set && !back ? 0.01 : 1)
+    this.post.uMist.value = (0.5 + this.mist * 0.9) * (mood > 1 ? lerp(1, 0.4, Math.min(1, mood - 1)) : 1)
     // It sets ahead of you, and comes up behind.
-    this.sky.update(this.camera.position, mood, this.mist, mood > 1 ? forest.heading(LENGTH - 200) + Math.PI + 0.32 : forest.heading(0) + 0.2)
+    this.sky.update(this.camera.position, mood, this.mist, mood > 1 ? forest.heading((back ? s : LENGTH) - 200) + Math.PI + 0.32 : forest.heading(0) + 0.2)
     shared.uSnow.value = snowAt(forest, s); this.flakes.mesh.visible = shared.uSnow.value > 0.02 && !this.high
   }
   private mist = 0.15
@@ -386,7 +389,7 @@ export class Game {
   /** Rides where the fire was a moment ago, and looks past it. */
   private look(dt: number, first: boolean, x: number, s: number) {
     const { run, view, camera, at, went } = this, { flame, forest } = run, calm = this.calm.matches, narrow = smooth(1.15, 0.5, camera.aspect)
-    if (run.phase === 'dawn') return this.overlook(dt)
+    if (run.phase === 'dawn' || this.high) return this.overlook(dt)
     const back = lerp(6.1, 7.2, clamp(flame.heat / 100, 0, 1)) + narrow * 1.5
     let left = back, from = at, eye = went[went.length - 1] ?? at
     for (const p of went) { const d = Math.hypot(p.x - from.x, p.z - from.z); if (d >= left) { eye = EYE.lerpVectors(from, p, left / d); break } left -= d; from = p }
@@ -409,22 +412,31 @@ export class Game {
     camera.updateMatrixWorld()
   }
   private aspect = 0
-  /** At dawn it climbs above the trees and looks back the way you came. */
+  /** Swaps the trees round the fire for all that you can see from above, and draws the way you came. */
+  private survey(end: number) {
+    const { forest } = this.run, from = end - 1250, to = end + 150
+    this.high = true; this.jobs = []
+    this.trees.overlook(forest, from, to); this.ground.build(forest, Math.floor((end - 420) / ROW), 3.4); this.lake.overlook(forest, from, end + 20)
+    // Over the trees, but low over the water.
+    this.wake.build(this.trail.slice(0, 240).map(p => new Vector3(p.x, forest.floor(p.x, -p.z) + lerp(2, 16, smooth(end, end - 60, -p.z) * smooth(0, -90, forest.lake(p.x, -p.z))), p.z)))
+  }
+  /** Climbs above the trees and looks back the way you came. At dawn it starts from where you are, and when you go out it's already up there. */
   private overlook(dt: number) {
-    const { run, camera, view } = this, { forest } = run, narrow = smooth(1.15, 0.5, camera.aspect)
-    this.finale ??= { from: camera.position.clone(), yaw: view.yaw, pitch: view.pitch }
-    const k = smooth(0.6, DAWN.rise, run.age), { from, yaw, pitch } = this.finale, top = forest.path(LENGTH), base = forest.ground(top, LENGTH)
+    const { run, camera, view } = this, { forest } = run, narrow = smooth(1.15, 0.5, camera.aspect), dawn = run.phase === 'dawn', end = dawn ? LENGTH : run.flame.s, top = forest.path(end), base = forest.ground(top, end)
+    // Stand past the end of the trail, so that it winds away in front.
+    const way = Math.atan2(forest.path(end - 260) - top, -260), stand = 92 + narrow * 40, ex = top - Math.sin(way) * stand, es = end - Math.cos(way) * stand, ey = base + (dawn ? 36 : 74) + narrow * 22
+    this.finale ??= dawn ? { from: camera.position.clone(), yaw: view.yaw, pitch: view.pitch } : { from: new Vector3(ex + Math.sin(way) * 30, ey - 20, -es - Math.cos(way) * 30), yaw: way, pitch: -0.34 - narrow * 0.2 }
+    const k = dawn ? smooth(0.6, DAWN.rise, run.age) : this.calm.matches ? 1 : smooth(OUT.dark - 1, OUT.rise, run.age), { from, yaw, pitch } = this.finale
     // The far trees take the place of the near ones while they're out of sight, below and behind.
-    if (!this.high && k > 0.16) { this.high = true; this.jobs = []; this.trees.overlook(forest, LENGTH - 1250, LENGTH + 150); this.ground.build(forest, Math.floor((LENGTH - 420) / ROW), 3.4); this.wake.build(this.trail.slice(0, 240).map(p => new Vector3(p.x, forest.floor(p.x, -p.z) + lerp(2, 16, smooth(LENGTH, LENGTH - 60, -p.z)), p.z))) }
-    this.wake.show(this.high ? smooth(0.2, 0.75, k) : 0)
+    if (!this.high && k > 0.16) this.survey(LENGTH)
+    this.wake.show(!this.high ? 0 : dawn ? smooth(0.2, 0.75, k) : 1)
     const { points } = this.wake
     if (this.high && points.length > 9) for (let n = 0; n < 9; n++) { const p = points[Math.floor(3 + Math.random() ** 1.6 * (points.length - 4))]!; this.sparks.spark(V.set(p.x + (Math.random() - 0.5) * 7, p.y - 1 + Math.random() * 3, p.z + (Math.random() - 0.5) * 7), (Math.random() - 0.5) * 3, 1 + Math.random() * 4, (Math.random() - 0.5) * 3, 2 + Math.random() * 2.5, 0.3, 0) }
-    // Stand on the far side of the bonfire from most of the trail, so that it winds away in front.
-    const way = Math.atan2(forest.path(LENGTH - 260) - top, -260), stand = 92 + narrow * 40, ex = top - Math.sin(way) * stand, es = LENGTH - Math.cos(way) * stand
-    camera.position.set(lerp(from.x, ex, k), lerp(from.y, base + 36 + narrow * 22, smooth(0, 0.7, k)), lerp(from.z, -es, k))
+    camera.position.set(lerp(from.x, ex, k), lerp(from.y, ey, smooth(0, 0.7, k)), lerp(from.z, -es, k))
     let turn = way - yaw; while (turn < -Math.PI) turn += Math.PI * 2; while (turn > Math.PI) turn -= Math.PI * 2
     view.roll += (0 - view.roll) * ease(3, dt)
-    this.aim(yaw + turn * smooth(0.05, 0.9, k), lerp(pitch, -0.2 - narrow * 0.2, k), view.roll, 54 + narrow * 14)
+    // To one side, to keep the trail clear of the results.
+    this.aim(yaw + turn * smooth(0.05, 0.9, k) + (dawn ? 0 : 0.2 * (1 - narrow)), lerp(pitch, (dawn ? -0.2 : -0.3) - narrow * 0.2, k), view.roll, 54 + narrow * 14)
   }
 
   dispose() {

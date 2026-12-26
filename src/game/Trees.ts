@@ -120,6 +120,7 @@ export class Trees {
     for (const mesh of all) mesh.count = 0
     // On the way to the lake, the whole trees are all this side of it.
     for (const mesh of [this.trunks, this.tops]) mesh.layers.set(forest.local(i * ROW) < LAKE[0] ? UNMIRRORED : 0)
+    this.far.layers.set(0)
     for (let r = i - BEHIND; r <= i + FAR; r++) for (const t of forest.row(r).trunks) {
       const y = forest.ground(t.x, t.s) - 0.05
       if (t.kind === 'drowned') { place(this.drowned, t.x, y, -t.s, t.spin, t.r, t.h - y); continue }
@@ -134,9 +135,10 @@ export class Trees {
     this.skyline(forest, (i - 1) * ROW, (i + FAR) * ROW, 0, 70, 7); this.skyline(forest, (i - 1) * ROW, (i + FAR) * ROW, 70, 150, 9)
     for (const mesh of all) mesh.instanceMatrix.needsUpdate = true
   }
-  /** For the look back at the end: the whole forest, with a gap where the path was. */
+  /** For the look back at the end: all of the forest that you can see from above, with a gap where the path was. */
   overlook(forest: Forest, from: number, to: number) {
     for (const mesh of [this.trunks, this.tops, this.far]) mesh.count = 0
+    this.far.layers.set(UNMIRRORED)
     this.skyline(forest, to - 620, to, 9, 270, 8.5); this.skyline(forest, from, to - 620, 9, 560, 13)
     for (const mesh of [this.trunks, this.tops, this.far]) mesh.instanceMatrix.needsUpdate = true
   }

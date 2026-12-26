@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, InstancedMesh, Mesh, ShaderMaterial, CustomBlending, DoubleSide, SrcColorFactor, ZeroFactor } from 'three'
-import { LAKE, ROW } from '../sim/Forest.ts'
+import { AGAIN, LAKE, LENGTH, ROW } from '../sim/Forest.ts'
 import type { Forest } from '../sim/Forest.ts'
 import { TAU, lerp, mulberry32, smooth, spot } from '../sim/Noise.ts'
 import { paint, shared } from './Light.ts'
@@ -111,7 +111,7 @@ export class Ground {
   /** A new seed is a new forest. */
   clear() { this.rows.clear() }
 }
-export const snowAt = (forest: Forest, s: number) => { const u = forest.local(s); return smooth(3960, 4240, u) * (forest.endless ? 1 - smooth(4940, 5000, u) : 1) + (forest.endless && s > 5000 ? 1 - smooth(700, 760, u) : 0) }
+export const snowAt = (forest: Forest, s: number) => { const u = forest.local(s); return smooth(3960, 4240, u) * (forest.endless ? 1 - smooth(4940, 5000, u) : 1) + (forest.endless && s > LENGTH ? 1 - smooth(AGAIN, AGAIN + 60, u) : 0) }
 
 /** Seven arching, pointed blades. */
 function tuft() {

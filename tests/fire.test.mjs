@@ -44,7 +44,7 @@ test('rises again from the last camp fire it lit, with the fuel back', () => {
   const run = new Run(4, 'night'); fly(run, { limit: 1700 })
   assert.equal(run.lit, 2)
   run.flame.heat = 0; run.spent = true; run.step(0); assert.equal(run.phase, 'out')
-  run.rekindle(); assert.equal(run.flame.s, 1500); assert.equal(run.phase, 'rising')
+  run.rekindle(); assert.equal(run.flame.s, 1200); assert.equal(run.phase, 'rising')
   fly(run); assert.equal(run.phase, 'dawn'); assert.equal(run.burning, 7)
 })
 test('a camp fire it flies past stays cold', () => {

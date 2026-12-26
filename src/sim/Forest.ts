@@ -9,11 +9,12 @@ export const ROW = 32
 const EDGE = 28, SHORE = 60
 /** Metres between the young pines along that edge. */
 const THICKET = 1
-/** The Night Run ends here. In the other modes the forest comes round again from Tall Pines. */
+/** The Night Run ends here. In the other modes the forest comes round again from just before the lake. */
 export const LENGTH = 5000
-const AGAIN = 700
+export const AGAIN = 500
 export const CYCLE = LENGTH - AGAIN
-export const LAKE = [1600, 2000] as const
+/** Early on, so that everybody gets to see it. */
+export const LAKE = [700, 1100] as const
 export const CAMP = [2800, 3100] as const
 /** The surface of the lake. The ground elsewhere is always higher. */
 export const WATER = 0
@@ -21,15 +22,15 @@ export const WATER = 0
 export interface Stretch { name: string; from: number; /** Trunks per hectare. */ trunks: number; /** Extra haze, 0 to 1. */ mist: number }
 export const STRETCHES: readonly Stretch[] = [
   { name: 'Edge of the Woods', from: 0, trunks: 130, mist: 0.15 },
-  { name: 'Tall Pines', from: 700, trunks: 220, mist: 0.25 },
   { name: 'The Lake', from: LAKE[0], trunks: 200, mist: 0.1 },
   { name: 'The Far Shore', from: LAKE[1], trunks: 180, mist: 1 },
+  { name: 'Tall Pines', from: 1900, trunks: 220, mist: 0.25 },
   { name: 'The Campsite', from: CAMP[0], trunks: 90, mist: 0.2 },
   { name: 'Old Growth', from: CAMP[1], trunks: 150, mist: 0.5 },
   { name: 'Snowline', from: 4100, trunks: 200, mist: 0.3 },
 ]
 /** Camp fires to light, after the one you rise from. */
-const FIRES = [600, 1500, 2100, 2950, 3600, 4300, LENGTH]
+const FIRES = [600, 1200, 2050, 2950, 3600, 4300, LENGTH]
 export const FIRE_COUNT = FIRES.length
 
 export interface Trunk { x: number; s: number; r: number; h: number; spin: number; kind: 'pine' | 'old' | 'young' | 'drowned' }
@@ -162,7 +163,7 @@ export class Forest {
   /** Fallen logs reach from one side to about the middle. */
   private logAt(k: number) {
     const random = spot(k, 17, this.seed), at = k * LOG + 30 + random() * 25, u = this.local(at), side = random() < 0.5 ? -1 : 1
-    const here = (u > 760 && u < 1480) || (u > 2150 && u < 2760) || (u > 3160 && u < 4900)
+    const here = (u > 1150 && u < 2760) || (u > 3160 && u < 4900)
     if (!here || random() < 0.2 || Math.abs(at - this.fire(this.firesBy(at + 14)).s) < 14) return
     return { at, side, tilt: (random() - 0.5) * 0.6, long: 6 + random() * 2.5 }
   }
