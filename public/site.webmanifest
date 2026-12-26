@@ -1,0 +1,12 @@
+{
+  "name": "Embers",
+  "short_name": "Embers",
+  "description": "Burn bright, fly fast.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120a06",
+  "theme_color": "#120a06",
+  "icons": []
+}
