@@ -1,8 +1,8 @@
 # Embers
 
-"Burn bright, fly fast."
+> **Burn bright, fly fast.**
 
-Playable at https://embers.games.trovster.com. See PLAN.md for the design.
+Not built yet. It will be playable at https://embers.games.trovster.com
 
 ```bash
 npm install
